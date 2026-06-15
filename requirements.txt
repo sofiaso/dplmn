@@ -1,0 +1,18 @@
+# Core scientific stack
+numpy
+pandas
+openpyxl          # Excel read/write via pandas
+
+# Machine learning
+scikit-learn
+
+# Web dashboard
+streamlit
+plotly
+
+# DOCX report generation (scripts/build_explanatory_note.py)
+python-docx
+Pillow
+
+# Testing
+pytest
