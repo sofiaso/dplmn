@@ -53,7 +53,7 @@ except ImportError:  # pragma: no cover
 
 @st.cache_data(show_spinner=False)
 def _cached_generate(n: int, seed: int, width: float, height: float, anomaly_rate: float) -> pd.DataFrame:
-    """Generate a synthetic well dataset and cache it by parameter values."""
+    """Prepare a modeled demonstration well dataset and cache it by parameter values."""
     return generate_amber_input_dataset(
         n=n, seed=seed, width=width, height=height, anomaly_rate=anomaly_rate
     )
@@ -321,7 +321,7 @@ def main() -> None:
     # ------------------------------------------------------------------ sidebar
     with st.sidebar:
         st.header("Configuration")
-        mode = st.radio("Dataset source", ["Generate synthetic dataset", "Upload CSV / Excel"])
+        mode = st.radio("Dataset source", ["Model demonstration dataset", "Upload CSV / Excel"])
 
         st.subheader("Deposit dimensions")
         width = st.number_input("Width (m)", min_value=100.0, value=1200.0, step=100.0)
@@ -343,10 +343,10 @@ def main() -> None:
 
     # ----------------------------------------------------------------- data loading
     generation_params: dict | None = None
-    source_label: str = "generated"
+    source_label: str = "modeled demonstration dataset"
     df: pd.DataFrame | None = None
 
-    if mode == "Generate synthetic dataset":
+    if mode == "Model demonstration dataset":
         with st.sidebar:
             st.subheader("Generator")
             n_wells = st.number_input(
@@ -355,7 +355,7 @@ def main() -> None:
             seed = st.number_input("Random seed", min_value=0, value=42, step=1)
             anomaly_rate = st.slider(
                 "Anomaly rate", min_value=0.0, max_value=0.19, value=0.05, step=0.01,
-                help="Fraction of wells with intentionally injected anomalies."
+                help="Fraction of wells with controlled anomalies."
             )
 
         generation_params = {
@@ -365,13 +365,13 @@ def main() -> None:
             "height": float(height),
             "anomaly_rate": float(anomaly_rate),
         }
-        with st.spinner("Generating synthetic dataset …"):
+        with st.spinner("Preparing modeled demonstration dataset …"):
             df = _cached_generate(**generation_params)
 
         st.download_button(
-            "⬇ Download generated CSV",
+            "⬇ Download modeled CSV",
             _df_to_csv_bytes(df),
-            file_name="generated_wells.csv",
+             file_name="modeled_wells.csv",
             mime="text/csv",
         )
     else:
@@ -386,7 +386,7 @@ def main() -> None:
                 st.error(str(exc))
 
     if df is None:
-        st.info("Generate or upload a dataset to begin the analysis.")
+        st.info("Model or upload a dataset to begin the analysis.")
         return
 
     # ------------------------------------------------------------------ pipeline
@@ -506,13 +506,13 @@ def main() -> None:
                 col_c.metric("Precision", f"{anom_metrics.get('precision', 0):.2f}")
                 col_d.metric("Recall", f"{anom_metrics.get('recall', 0):.2f}")
                 st.caption(
-                    "TP/FP/Precision/Recall compare AI predictions against synthetic "
-                    "injected anomaly labels (is_anomaly column). "
-                    "IsolationForest detects statistical outliers — not all injected "
+                    "TP/FP/Precision/Recall compare AI predictions against controlled "
+                    "model anomaly labels (is_anomaly column). "
+                    "IsolationForest detects statistical outliers — not all controlled "
                     "anomalies are statistical outliers, so imperfect overlap is expected. "
                     "TP (True Positives) — wells correctly flagged as anomalous by the model. "
                     "FP (False Positives) — wells flagged as anomalous that are actually normal; "
-                    "these represent statistical outliers the model found but that were not injected as anomalies. "
+                    "these represent statistical outliers the model found but that were not marked as control anomalies. "
                     "Precision — of all wells the model flagged, the share that were genuinely anomalous; "
                     "high precision means few false alarms. "
                     "Recall — of all truly anomalous wells, the share the model actually caught; "

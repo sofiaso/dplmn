@@ -111,11 +111,11 @@ def _evaluation_summary(anomaly_metrics: dict[str, float] | None) -> str:
         Markdown bullet line or a note when metrics are unavailable.
     """
     if not anomaly_metrics:
-        return "- Synthetic anomaly evaluation: not available for this dataset"
+        return "- Model-label anomaly evaluation: not available for this dataset"
     m = anomaly_metrics
     return (
         "- Method: IsolationForest\n"
-        "- Synthetic anomaly evaluation: "
+        "- Model-label anomaly evaluation: "
         f"TP={int(m['tp'])}, FP={int(m['fp'])}, "
         f"FN={int(m['fn'])}, TN={int(m['tn'])}, "
         f"precision={m['precision']:.2f}, recall={m['recall']:.2f}, "
@@ -238,7 +238,7 @@ def build_markdown_report(
     The report contains:
 
     - Dataset provenance and validation summary.
-    - Generation parameters (when synthetic data was used).
+    - Modeling parameters (when demonstration data was used).
     - Full BURSHTIN reserve summary: V0 (overburden), V1 (productive), M (reserve).
     - All four AI task summaries: anomaly detection, clustering,
       classification, regression.
@@ -252,7 +252,7 @@ def build_markdown_report(
         Fully enriched DataFrame (output of
         :func:`ai.run_full_ai_pipeline`).
     source:
-        Human-readable description of the data source (e.g. ``'generated'``
+        Human-readable description of the data source (e.g. ``'modeled'``
         or ``'uploaded: wells.csv'``).
     validation_issues:
         Issues DataFrame from :func:`validation.validate_dataframe`, or
@@ -262,8 +262,8 @@ def build_markdown_report(
         keys: ``anomaly_detection``, ``clustering``, ``classification``,
         ``regression``.  ``None`` produces placeholder text.
     generation_params:
-        Dict of generator parameters (``n``, ``seed``, etc.) when the
-        dataset was synthetically generated.  ``None`` suppresses that
+        Dict of modeling parameters (``n``, ``seed``, etc.) when the
+        demonstration dataset was prepared.  ``None`` suppresses that
         section.
 
     Returns
@@ -287,7 +287,7 @@ def build_markdown_report(
         ).sum()
     )
 
-    # ---- generation parameters block ----------------------------------------
+    # ---- modeling parameters block ------------------------------------------
     params_text = (
         "\n".join(f"- `{k}`: {v}" for k, v in generation_params.items())
         if generation_params
@@ -357,7 +357,7 @@ Generated at: {generated_at}
 - Invalid depth-order records: {invalid_depth}
 - Predicted anomalies: {anomaly_count}
 
-## Generation Parameters
+## Modeling Parameters
 
 {params_text}
 
@@ -405,6 +405,6 @@ amber content regression.
 Records flagged as anomalous should not be rejected automatically. They
 differ statistically from the central dataset profile and warrant manual
 field verification. The classification and regression results are based on
-synthetic labels and should be treated as indicative — accuracy improves as
+model labels and should be treated as indicative — accuracy improves as
 real labelled data become available.
 """
